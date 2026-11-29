@@ -877,10 +877,10 @@ micro_wake_word:
       id: mww_okay_nabu
       probability_cutoff: ${okay_nabu_probability_cutoff}
       sliding_window_size: ${okay_nabu_sliding_window}
-    - model: hey_jarvis
+    - model: https://microwakeword.com/api/models/6706/manifest.json   # statt hey_jarvis
       id: mww_hey_jarvis
-      probability_cutoff: ${hey_jarvis_probability_cutoff}
-      sliding_window_size: ${hey_jarvis_sliding_window}
+      probability_cutoff: 0.5      # statt ${...}
+      sliding_window_size: 5       # statt ${...}
     # STOP WORD, added 2026-11-17. "Stop" on its own, no "Alexa" first: silences
     # a ringing timer, cuts a reply short (on the box and on the external
     # speaker), stops whatever the box itself is playing. The model Home
