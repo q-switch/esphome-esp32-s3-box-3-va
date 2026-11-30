@@ -1,0 +1,79 @@
+###############################################################################
+# Home status line: the hint under the clock shows a Home Assistant entity.
+#
+# An OPTIONAL package, on top of base/screens/home.yaml (it writes into home's
+# hint label, so it has to come after it):
+#
+#   packages:
+#     core:
+#       files:
+#         - base/core.yaml
+#         - base/screens/home.yaml
+#         - base/screens/home-status.yaml
+#   substitutions:
+#     home_status_entity: sensor.hot_water_return_temperature
+#     home_status_prefix: "Return "
+#     home_status_suffix: " °C"
+#
+# The line reads prefix + state + suffix. While the entity is unknown or
+# unavailable it reads prefix + "--" + suffix, the way the temperatures on home
+# do, so a missing sensor never leaves the screen saying "unavailable" and the
+# line keeps the length the layout was given. One entity, as Home Assistant
+# states it. For two values, or a word instead of a number, make a template
+# sensor in Home Assistant and point this at that: it is the right place for
+# the formatting, and changing it then needs no reflash.
+#
+# WHERE IT SHOWS. It is home's hint line, under the clock in the default layout.
+# With base/screens/home-styles.yaml installed every style gives it a place:
+# under the big clock, as a third line in the column styles, above the clock in
+# Stack, under the readings in Dashboard, level with "Outside" in Corner, and in
+# the Station family under a second divider, with the indoor strip lifted to
+# make room. It takes the style's climate colour, since it is a reading.
+#
+# Event driven, like everything on home: the label changes when Home Assistant
+# sends a new state, and only if the text it would show actually differs.
+###############################################################################
+
+substitutions:
+  home_status_entity: none.none
+  home_status_prefix: ""
+  home_status_suffix: ""
+  # Tells home.yaml and home-styles.yaml that the hint line is a status line now.
+  home_status_on: "true"
+  # A reading, so the climate colour rather than the dim hint colour. The home
+  # styles set their own.
+  home_hint_color: ${home_climate_color}
+
+globals:
+  - id: home_status_shown
+    type: std::string
+    restore_value: false
+
+esphome:
+  on_boot:
+    - priority: 800
+      then:
+        - logger.log:
+            level: INFO
+            format: "package: screens/home-status.yaml (status line on home)"
+    # Until Home Assistant answers, the placeholder, not the hint: the hint is a
+    # long sentence and would not fit where most styles put this line.
+    - priority: -100
+      then:
+        - lambda: |-
+            id(home_status_shown) = std::string("${home_status_prefix}") + "--" + "${home_status_suffix}";
+            lv_label_set_text((lv_obj_t *) id(home_hint), id(home_status_shown).c_str());
+
+text_sensor:
+  - platform: homeassistant
+    id: home_status_src
+    entity_id: ${home_status_entity}
+    internal: true
+    on_value:
+      - lambda: |-
+          const bool none = x.empty() || x == "unknown" || x == "unavailable";
+          const std::string want = std::string("${home_status_prefix}") + (none ? std::string("--") : x)
+              + "${home_status_suffix}";
+          if (want == id(home_status_shown)) return;
+          id(home_status_shown) = want;
+          lv_label_set_text((lv_obj_t *) id(home_hint), want.c_str());
