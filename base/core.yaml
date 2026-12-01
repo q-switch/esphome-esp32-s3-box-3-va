@@ -895,7 +895,7 @@ micro_wake_word:
       id: mww_okay_nabu
       probability_cutoff: ${okay_nabu_probability_cutoff}
       sliding_window_size: ${okay_nabu_sliding_window}
-    - model: https://microwakeword.com/api/models/6706/manifest.json   # statt hey_jarvis
+    - model: /config/esphome/wake_words/idefix.json  # statt hey_jarvis
       id: mww_hey_jarvis
       probability_cutoff: 0.5      # statt ${...}
       sliding_window_size: 5       # statt ${...}
