@@ -1,0 +1,72 @@
+# Bello - ein brauner Hund mit Schlappohren und rotem Halsband.
+#
+# Eigener Charakter für die Face-Engine (base/screens/face.yaml), aufgebaut
+# wie base/faces/pip.yaml. Das Bild bello.png enthält Kopf, Ohren, Schnauze
+# und Nase; Augen und Mund zeichnet die Engine darüber.
+#
+# Augen: dunkelbraun mit weißem Glanzpunkt (der "Pupille" der Engine).
+# Koordinaten relativ zur Bildmitte (160,120); negative y-Werte = oberhalb.
+#
+# Auswahl in der eigenen Konfiguration:  assistant: bello
+
+esphome:
+  on_boot:
+    - priority: 800
+      then:
+        - logger.log:
+            level: INFO
+            format: "package: faces/bello.yaml"
+
+packages:
+  face_engine:
+    url: https://github.com/q-switch/esphome-esp32-s3-box-3-va
+    ref: box-bad
+    files:
+      - base/screens/face.yaml
+    refresh: 0s
+
+substitutions:
+  face_background_file: https://github.com/q-switch/esphome-esp32-s3-box-3-va/raw/box-bad/base/faces/bello.png
+  face_color: '0x2B1A12'          # Augen: dunkelbraun
+  face_mouth_color: '0x4A2416'    # Mund: rotbraun
+  face_pupil_color: '0xFFFFFF'    # Glanzpunkt im Auge
+  face_alarm_color: '0xFF4D4D'
+  face_center_x: '0'
+
+  # --- Ruheform --------------------------------------------------------------
+  face_eye_offset: '38'
+  face_eye_y: '-8'
+  face_eye_w: '30'
+  face_eye_h: '36'
+  face_mouth_y: '62'
+  face_mouth_w: '24'
+  face_mouth_h: '8'
+
+  # --- Glanzpunkt ------------------------------------------------------------
+  face_pupil_w: '8'
+  face_pupil_h: '10'
+  face_pupil_radius: '4'
+  face_pupil_dilate: '2'
+  face_pupil_shrink: '2'
+  face_gaze_dx: '5'
+
+  # --- Ausdrücke -------------------------------------------------------------
+  face_eye_h_wide: '42'
+  face_eye_h_think: '34'
+  face_eye_h_narrow: '12'
+  face_eye_h_shut: '4'
+  face_mouth_open_h: '20'
+  face_mouth_small_w: '18'
+  face_mouth_think_w: '12'
+  face_mouth_o_w: '18'
+  face_mouth_o_h: '18'
+  face_mouth_alarm_w: '30'
+  face_mouth_alarm_h: '24'
+  face_mouth_error_w: '18'
+
+  # --- Bewegung und Ecken ----------------------------------------------------
+  face_listen_pulse: '4'
+  face_shake_dx: '4'
+  face_tick: 120ms
+  face_eye_radius: '12'
+  face_mouth_radius: '6'
